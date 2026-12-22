@@ -57,6 +57,8 @@ input{background:#fbf3dc;color:#2b1a10;box-shadow:inset 0 2px 4px #0004}
 .bolla{position:fixed;z-index:2;translate:-50% -100%;width:max-content;max-width:min(210px,70vw);padding:7px 11px;border-radius:12px;background:#fbf3dc;color:#2b1a10;font:14px/1.3 system-ui,sans-serif;overflow-wrap:anywhere;box-shadow:0 5px 14px #000a;pointer-events:none;animation:bolla 2.8s ease forwards}
 .bolla::after{content:"";position:absolute;top:100%;left:var(--punta,50%);translate:-50% 0;border:7px solid transparent;border-top-color:#fbf3dc;border-bottom:0}
 @keyframes bolla{0%{opacity:0;scale:.6}8%{opacity:1;scale:1}75%{opacity:1}100%{opacity:0}}
+.big-b{min-width:240px;font-size:18px;padding:16px}button.b.alt{background:#5a4a40;color:#fff}button.b.sel{outline:3px solid #fff;outline-offset:2px}
+button.b[aria-pressed="false"]{opacity:.55}
 #style{display:block;margin:6px auto;padding:6px 10px;border:0;background:none;color:#f6ecd6aa;font:13px system-ui,sans-serif;text-decoration:underline;cursor:pointer}
 body.ps1{font-family:VT323,"Courier New",monospace;font-size:18px}
 .ps1 h1{font:400 46px VT323,monospace;letter-spacing:.12em;color:#ffd23f;text-shadow:1px 1px 0 #d0661b,2px 2px 0 #d0661b,3px 3px 0 #8c2f18,4px 4px 0 #8c2f18,5px 5px 0 #000;transform:perspective(200px) rotateX(14deg)}
@@ -98,6 +100,7 @@ body.ps1{padding-left:8px;padding-right:8px}.ps1 #hand{gap:3px}.ps1 #hand>*{flex
 #vhs{box-shadow:inset 0 0 110px 26px #000d}
 .ps1 #t{height:min(63vh,545px);min-height:460px;margin-top:16px}.ps1 h1{margin:0}.ps1 #hand{margin:8px 0 4px;padding:6px 6px 0}
 #vhs{box-shadow:inset 0 0 80px 14px #000b}
+.ps1 .big-b{font-size:26px}.ps1 button.b.alt{background:#4b5754;box-shadow:0 5px 0 #222b29,0 7px 10px #000a}
 </style></head><body><h1>Bisca</h1><div id="app"></div>
 <button id="style"></button>
 <div id="vhs" hidden aria-hidden="true"></div>
@@ -169,17 +172,35 @@ const KEY='bisca';
 const saved=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
 const keep=v=>{try{v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY)}catch{}};
 function resume(){me=saved();if(!me)return lobby();last='';sessionStorage.setItem('bisca',JSON.stringify(me));poll()}
+// schermata iniziale: menu, amici oppure bot
+let panel=location.hash.length>1?'friends':'menu',myName='',level='medio',rivals=3;
+function go(to){myName=document.getElementById('n')?.value??myName;panel=to;lobby()}
+function choose(l,r){myName=n.value;level=l;rivals=r;lobby()}
 function lobby(err=''){
-  app.innerHTML=(saved()?`<p><button class="b" onclick="resume()">Rientra nella stanza ${String(saved().code).replace(/\W/g,'')}</button></p>`:'')+`<p><input id="n" placeholder="Il tuo nome" maxlength="12"></p><p><button class="b" onclick="enter('create')">Crea stanza</button></p><p><input id="k" placeholder="Codice" size="8" value="${location.hash.slice(1).replace(/\W/g,'')}"><button class="b" onclick="enter('join')">Entra</button></p><p>${err}</p>`}
-async function enter(a){const r=await post({a,name:n.value,code:k.value.trim()});
-  if(r.error)return lobby(r.error);me=r;last='';keep(me);sessionStorage.setItem('bisca',JSON.stringify(me));poll()}
+  const back=saved()?`<p><button class="b" onclick="resume()">Riprendi la partita</button></p>`:'';
+  const nameBox=`<p><input id="n" placeholder="Il tuo nome" maxlength="12"></p>`;
+  const pressed=on=>on?'class="b sel" aria-pressed="true"':'class="b" aria-pressed="false"';
+  let h;
+  if(panel==='friends')h=nameBox+`<p><button class="b" onclick="enter('create')">Crea stanza</button></p><p><input id="k" placeholder="Codice" size="8" value="${location.hash.slice(1).replace(/\W/g,'')}"><button class="b" onclick="enter('join')">Entra</button></p><p><button class="b alt" onclick="go('menu')">Indietro</button></p>`;
+  else if(panel==='bots')h=nameBox+`<p>Difficoltà</p><div>${['facile','medio','difficile'].map(l=>`<button ${pressed(l===level)} onclick="choose('${l}',rivals)">${l[0].toUpperCase()+l.slice(1)}</button>`).join('')}</div><p>Quanti bot?</p><div>${[2,3,4,5,6,7].map(r=>`<button ${pressed(r===rivals)} onclick="choose(level,${r})">${r}</button>`).join('')}</div><p><button class="b" onclick="solo()">Gioca</button> <button class="b alt" onclick="go('menu')">Indietro</button></p>`;
+  else h=back+`<p><button class="b big-b" onclick="go('friends')">Gioca con gli amici</button></p><p><button class="b big-b" onclick="go('bots')">Gioca contro i bot</button></p>`;
+  app.innerHTML=h+`<p>${err}</p>`;
+  const i=document.getElementById('n');if(i)i.value=myName}
+function begin(r){me=r;last='';keep(me);sessionStorage.setItem('bisca',JSON.stringify(me));poll()}
+async function solo(){myName=n.value;const r=await post({a:'solo',name:myName,level,bots:rivals});if(r.error)return lobby(r.error);begin(r)}
+async function enter(a){myName=n.value;const r=await post({a,name:n.value,code:k.value.trim()});
+  if(r.error)return lobby(r.error);begin(r)}
+function reset(){
+  me=null;seq++;clearTimeout(timer);sessionStorage.removeItem('bisca');lastSaid=null;
+  ['ace','open','chat','toast','win'].forEach(id=>$(id).hidden=true);document.querySelectorAll('.bolla').forEach(e=>e.remove())}
+function quit(){keep(null);reset();panel='menu';lobby()}
 let from=null,seq=0;
 async function act(a,v){
   if(a==='play'&&v.includes(':')){const e=document.getElementById('hand').children[+v.split(':')[0]];if(e)from=e.getBoundingClientRect()}
   await post({...me,a,v});poll()}
 function invite(code){const url=location.origin+'/#'+code;navigator.share?navigator.share({url}).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>alert('Link copiato'))}
 function draw(s){
-  if(s.gone){if(saved()?.token===me?.token)keep(null);me=null;sessionStorage.removeItem('bisca');$('ace').hidden=lastSaid=null;$('open').hidden=$('chat').hidden=$('toast').hidden=$('win').hidden=true;return lobby(s.error)}
+  if(s.gone){if(saved()?.token===me?.token)keep(null);reset();panel='menu';return lobby(s.error)}
   chat(s);bubbles(s);clock(s);party(s);const j=JSON.stringify({...s,chat:0,timer:0});if(j===last)return;last=j;
   const p=s.pend,mine=s.P[s.me],N=s.P.length;
   if(!(p&&p.kind==='card'))$('ace').hidden=true;
@@ -188,12 +209,13 @@ function draw(s){
   h+=s.P.map((x,i)=>`<div class="seat ${i===s.turn?'on':''} ${x.lives>0?'':'out'}" style="${at(i,37,41)}"><b><span class="av">${x.name.charAt(0).toUpperCase()}</span>${i===s.me?'Tu':x.name}</b>${i===s.dealer?'<span class="dl" title="mazziere">M</span>':''}${x.off&&i!==s.me?'<em>assente</em> ':''}<span class="h">${'♥'.repeat(Math.max(x.lives,0))}<i>${'♥'.repeat(3-Math.max(x.lives,0))}</i></span><div>${x.bid==null?'':s.blind?(x.bid?'vince':'perde'):'chiama '+x.bid+' · prese '+x.got}</div>${s.blind&&i!==s.me&&x.hand.length?card(x.hand[0]):''}</div>`).join('');
   h+=s.table.map(t=>`<div class="play" data-i="${t.i}" data-c="${t.c}" style="${at(t.i,ps1?19:20,ps1?23:25)}">${card(t.c)}${t.c===30?(t.v>0?'alto':'basso'):''}</div>`).join('');
   h+='</div>';
-  if(!s.started)h+=`<p>Codice <b>${s.code}</b></p><button class="b" onclick="invite('${s.code}')">Invita amici</button>`+(s.me===0?`<button class="b" ${N<3?'disabled':''} onclick="act('start')">Inizia partita</button>`:'');
+  if(!s.started)h+=(s.solo?'<p></p>':`<p>Codice <b>${s.code}</b></p><button class="b" onclick="invite('${s.code}')">Invita amici</button>`)+(s.me===0?`<button class="b" ${N<3?'disabled':''} onclick="act('start')">Inizia partita</button>`:'');
   if(p&&p.kind==='bid')h+=`<p>${s.blind?'Vinci o perdi?':'Quante prese fai?'}</p>`+p.opts.map(v=>`<button class="b" onclick="act('play','${v}')">${s.blind?(v==='1'?'Vinco':'Perdo'):v}</button>`).join('');
   h+='<div id="hand">'+mine.hand.map((c,n)=>{
     if(!p||p.kind!=='card')return card(c);
     if(c===30)return `<button onclick="askAce(${n})">${card(c)}</button>`;
     return `<button onclick="act('play','${n}:1')">${card(c)}</button>`}).join('')+'</div>';
+  if(s.solo||!s.started)h+='<p><button class="b alt" onclick="quit()">Torna al menu</button></p>';
   app.innerHTML=h;animate(s);ring()}
 let seen=new Set(),held=0,before={};
 const EASE='cubic-bezier(.22,.85,.25,1)';
