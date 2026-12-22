@@ -9,7 +9,7 @@ h1{margin:4px;font:700 28px Georgia,serif;color:#e8b64c}p{margin:8px}
 svg{display:block;border-radius:6px;box-shadow:0 2px 6px #0008}.seat svg{width:34px;margin:3px auto}.play svg{width:38px;margin:auto}.play{font-size:11px}
 #hand{display:flex;justify-content:center;gap:6px;margin:10px 0}#hand>button{padding:0;border:0;background:none;flex:0 1 74px;cursor:pointer}#hand>svg,#hand figure{flex:0 1 74px;margin:0}#hand svg{width:100%;height:auto}
 button.b,input{font:inherit;padding:10px 14px;margin:3px;border-radius:8px;border:0}button.b{background:#e8b64c;color:#20160f;font-weight:700}button:disabled{opacity:.4}
-.seat{border:4px solid transparent;background:linear-gradient(#10241b,#10241b) padding-box,linear-gradient(#10241b,#10241b) border-box}
+.seat{border:4px solid transparent;background:linear-gradient(#17120e,#17120e) padding-box,linear-gradient(#17120e,#17120e) border-box}
 #open{position:fixed;top:calc(8px + env(safe-area-inset-top));right:8px;z-index:3}
 #chat{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:auto;background:#3a281b;padding:10px 10px calc(10px + env(safe-area-inset-bottom));border-radius:14px 14px 0 0;z-index:2}
 #chat[hidden],#open[hidden]{display:none}#msgs{height:30vh;overflow-y:auto;text-align:left;overflow-wrap:anywhere}#chat>div:last-child{display:flex}#say{flex:1;min-width:0;font-size:16px}
@@ -19,41 +19,81 @@ body{overflow-x:hidden}#hand,.play,.seat svg{touch-action:none;-webkit-user-sele
 #hand>.big{scale:1.45;translate:0 -10px;z-index:4}.play.big,.seat svg.big{z-index:4;position:relative}.play.big{position:absolute}.play.big svg,.seat svg.big{scale:1.9}
 #hand>:first-child{transform-origin:bottom left}#hand>:last-child{transform-origin:bottom right}
 @media(hover:hover){#hand>:hover{scale:1.45;translate:0 -10px;z-index:4}.play:hover{z-index:4}.play:hover svg,.seat svg:hover{scale:1.9}}
+#defs{position:absolute;box-shadow:none}
+body{background:radial-gradient(ellipse at 50% 30%,#4a3322,#1b110b 75%) fixed #1b110b}
+h1{font:700 32px Georgia,serif;letter-spacing:.04em;text-shadow:0 2px 0 #7c1f1f,0 4px 10px #000a}
+#t{border:14px solid transparent;background:
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E") padding-box,
+ radial-gradient(ellipse at 50% 45%,#36896a,#1d5a43 55%,#0f3326) padding-box,
+ repeating-linear-gradient(97deg,#0000 0 7px,#2a140655 8px 10px,#0000 11px 19px,#ffd9a022 20px 21px) border-box,
+ linear-gradient(160deg,#a86f3c,#5c3418 45%,#8a5529 70%,#3d2210) border-box;
+ box-shadow:0 0 0 2px #2a1608,0 14px 30px #000b,inset 0 0 0 3px #d9ad5a,inset 0 0 0 6px #5c3418,inset 0 0 40px 8px #0008}
+#t::before{content:"";position:absolute;inset:17% 17%;border:1px solid #e8c66a55;border-radius:50%;box-shadow:0 0 0 5px #0000,0 0 0 6px #e8c66a33;pointer-events:none}
+#t::after{content:"BISCA";position:absolute;left:0;right:0;top:50%;translate:0 -50%;font:700 22px Georgia,serif;letter-spacing:.3em;text-indent:.3em;color:#e8c66a2e;pointer-events:none}
+.seat{box-shadow:0 4px 10px #0009;z-index:1;color:#f6ecd6}.seat b{font-family:Georgia,serif;font-size:13px}
+.seat .av{display:inline-block;width:17px;height:17px;line-height:16px;border-radius:50%;margin-right:4px;background:linear-gradient(135deg,#ffe9a0,#b17d1c);color:#2b1a10;font-size:11px}
+.seat .dl{display:inline-block;margin-left:4px;padding:0 4px;border-radius:8px;background:#b3261e;color:#fff;font:700 10px system-ui}
+.h i{font-style:normal;color:#ffffff30}.play{z-index:2}.play svg{filter:drop-shadow(0 5px 4px #0007)}
+svg{border-radius:7px}
+button.b{background:linear-gradient(#ffe09a,#d49b2f);box-shadow:0 3px 0 #7a5312,0 5px 10px #0007}button.b:active{translate:0 2px;box-shadow:0 1px 0 #7a5312}
+input{background:#fbf3dc;color:#2b1a10;box-shadow:inset 0 2px 4px #0004}
 </style></head><body><h1>Bisca</h1><div id="app"></div>
 <button class="b" id="open" hidden>Chat</button>
 <div id="chat" hidden><div id="msgs" aria-live="polite"></div><div><input id="say" maxlength="120" placeholder="Scrivi un messaggio" aria-label="Messaggio"><button class="b" id="send">Invia</button></div></div><script>
-const R='#b3261e',G='#e8b64c',B='#24548f',V='#2f6b35',K='#2b1d12',SUIT=['Bastoni','Spade','Coppe','Denari'];
+const K='#2b1a10',SUIT=['Bastoni','Spade','Coppe','Denari'];
 const g=(x,y,s,d,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${d}</g>`;
-const PATH=(d,f,s=K,w=1.5)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round"/>`;
-const DOT=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${K}" stroke-width="1"/>`;
-const coin=DOT(0,0,14,G)+DOT(0,0,10,R)+PATH('M0-9L3-3L9 0L3 3L0 9L-3 3L-9 0L-3-3Z',G)+DOT(0,0,2.5,B);
-const cup=PATH('M-12-14H12Q12 2 3 4V10L9 15H-9L-3 10V4Q-12 2-12-14Z',R)+PATH('M-12-14Q0-21 12-14Q0-9-12-14Z',G)+PATH('M-9-6Q0-1 9-6',"none",G,3)+DOT(0,6,3,G);
-const sword=PATH('M-3-36L0-44L3-36V22H-3Z','#cfe0ee',B)+PATH('M-11 22H11V27H-11Z',G)+PATH('M-3 27H3V39H-3Z',R)+DOT(0,41,4,G);
-const club=PATH('M-5-38Q0-44 5-38L4 34Q0 40-4 34Z',V)+PATH('M-6-28H6M-5 24H5','none',G,4)+PATH('M-4-8L-10-14M4 8L10 3','none',V,4);
-const SYM=[g(0,0,.42,club,25),g(0,0,.42,sword,25),cup,coin];
-const SPOT={2:[[50,55],[50,125]],3:[[50,40],[50,90],[50,140]],4:[[28,55],[72,55],[28,125],[72,125]],5:[[28,45],[72,45],[50,90],[28,135],[72,135]],6:[[28,42],[72,42],[28,90],[72,90],[28,138],[72,138]],7:[[28,38],[72,38],[50,64],[28,90],[72,90],[28,140],[72,140]]};
-// Spade: sciabole curve che si incrociano. Bastoni: bastoni incrociati.
+const P_=(d,f,s=K,w=1)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const L_=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const C_=(x,y,r,f,w=.7)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${K}" stroke-width="${w}"/>`;
+const around=(n,r,f)=>[...Array(n)].map((_,i)=>f((r*Math.cos(i*2*Math.PI/n)).toFixed(1),(r*Math.sin(i*2*Math.PI/n)).toFixed(1),i*360/n)).join('');
+const GR='url(#oro)',RO='url(#rosso)',BL='url(#blu)',VE='url(#verde)',AC='url(#acciaio)';
+// defs condivise da tutte le carte
+document.body.insertAdjacentHTML('afterbegin','<svg id="defs" width="0" height="0" aria-hidden="true"><defs>'+
+ [['oro','#ffe9a0','#e2ab32','#9a6a12'],['rosso','#e2533f','#b3261e','#6f120f'],['blu','#5b93cf','#24548f','#132f55'],['verde','#65a057','#2f6b35','#163a1c'],['acciaio','#ffffff','#bdd3e6','#6f8ba6'],['carta','#fffaea','#f8eed2','#e9d9b0']]
+ .map(([i,a,b,c])=>`<linearGradient id="${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`).join('')+
+ `<pattern id="dorso" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#7c1f1f"/><path d="M6 0L12 6L6 12L0 6Z" fill="none" stroke="#d9a63f" stroke-width=".8"/><circle cx="6" cy="6" r="1.3" fill="#e8c66a"/></pattern></defs></svg>`);
+const coin=C_(0,0,15,GR,1.2)+around(20,13,(x,y)=>`<circle cx="${x}" cy="${y}" r=".9" fill="#7a4f0c"/>`)+C_(0,0,11,RO)+around(8,0,(x,y,a)=>`<path d="M0-10.5L2.4-3L0 0L-2.4-3Z" transform="rotate(${a})" fill="${GR}" stroke="${K}" stroke-width=".4"/>`)+around(8,7.6,(x,y)=>`<circle cx="${x}" cy="${y}" r="1" fill="#f8eed2"/>`)+C_(0,0,3.4,BL)+C_(-1,-1,.9,'#fff',0);
+const cup=P_('M-11-9Q-22-8-15 1Q-12 4-7 4',"none",'#9a6a12',2)+P_('M11-9Q22-8 15 1Q12 4 7 4',"none",'#9a6a12',2)+P_('M-13-13H13Q13 3 3 6L2 9Q7 11 2 13L4 15Q11 16 11 19H-11Q-11 16-4 15L-2 13Q-7 11-2 9L-3 6Q-13 3-13-13Z',RO)+P_('M-13-13Q-8-21 0-20Q8-21 13-13Q0-9-13-13Z',GR)+C_(0,-21,2,GR)+L_('M-11.5-6Q0 0 11.5-6','#f0c24b',2.6)+around(5,0,(x,y,a)=>'')+[-7,-3.5,0,3.5,7].map(x=>`<circle cx="${x}" cy="${-2.8-x*x/45}" r=".8" fill="#fff6cf"/>`).join('')+L_('M-9-11Q-9-3-4 2','#ff9b85',1.4)+L_('M-9 17.5H9','#f0c24b',1.4)+C_(0,11,2.4,GR);
+const hilt=P_('M-10-1Q0 4 10-1L11 3Q0 9-11 3Z',GR)+C_(-11,1,1.8,GR)+C_(11,1,1.8,GR)+P_('M-2.6 5H2.6L2 17H-2',RO)+L_('M-2.4 8L2.4 10M-2.4 12L2.4 14','#f0c24b',1)+C_(0,20,3.4,GR);
+const sword=P_('M-4-36Q-1-42 0-47Q1-42 4-36L3.2 22H-3.2Z',AC,'#1d3f66')+L_('M0-39V19','#6f8ba6',1)+g(0,22,1,hilt);
+const club=P_('M-6-40Q0-46 6-40Q8-30 5-20Q7-6 4 8L3 34Q0 40-3 34L-4 8Q-7-6-5-20Q-8-30-6-40Z',VE)+C_(-2,-30,1.8,'#c9a15a')+C_(2,-4,1.5,'#c9a15a')+C_(-1,20,1.3,'#c9a15a')+L_('M2-36Q4-24 2-14M-2 4Q0 16-1 30','#8fc47c',.9)+P_('M-5-18Q-15-18-16-28Q-6-28-4-21Z',VE)+P_('M5 0Q15-1 17-11Q7-12 4-4Z',VE)+P_('M-4.5 26H4.5V30H-4.5Z',GR)+P_('M-6.5-25H6.5V-21H-6.5Z',GR);
+const SYM=[g(0,0,.42,club,22),g(0,1,.4,sword,22),cup,coin];
+const SPOT={2:[[50,56],[50,124]],3:[[50,42],[50,90],[50,138]],4:[[29,56],[71,56],[29,124],[71,124]],5:[[28,48],[72,48],[50,90],[28,132],[72,132]],6:[[29,45],[71,45],[29,90],[71,90],[29,135],[71,135]],7:[[29,42],[71,42],[50,66],[29,90],[71,90],[29,138],[71,138]]};
 function blades(n,s){let o='';const m=n>>1;
-  for(let i=0;i<m;i++){const x=i*8-(m-1)*4;
-    if(s===1)for(const d of[-1,1]){const p=`M${50+d*x} 24Q${50+d*(80-i*24)} 90 ${50+d*x} 156`;o+=PATH(p,'none',K,7)+PATH(p,'none',i%2?'#7fa8cf':B,4.5)+DOT(50+d*x,156,4,G)}
-    else for(const d of[-1,1])o+=g(50+x*2.4,90,1.45,PATH('M-3-42H3V42H-3Z',i%2?R:V)+PATH('M-4-32H4M-4 32H4','none',G,3),d*(17+i*2))}
-  return o+(n%2?g(50,90,1.55,s===1?sword:club):'')}
-// Figure a due teste: si disegna metà e si specchia
-function figure(s,f){const c=[V,B,R,'#c97a12'][s];
-  let h=PATH('M22 90L30 58Q50 48 70 58L78 90Z',c)+PATH('M42 55L50 90L58 55Z',G)+PATH('M24 90H76','none',R,4)+DOT(50,40,12,'#f2c9a0')+PATH('M45 38h2M53 38h2M46 46h8','none',K,2);
-  if(f===0)h+=PATH('M34 33Q38 14 62 22L68 31Z',R)+PATH('M62 23Q76 8 80 20','none',V,4);
-  if(f===2)h+=PATH('M36 31L34 14L43 22L50 11L57 22L66 14L64 31Z',G)+PATH('M39 44Q50 70 61 44Q50 52 39 44Z','#ddd');
-  if(f===1)h+=PATH('M36 31Q50 14 64 31Z',B)+PATH('M6 90Q4 62 16 48L14 32L24 43L28 34L29 46Q42 54 40 66L33 69L25 60Q24 74 32 90Z','#a9713d')+PATH('M15 46Q3 62 6 84','none',K,5)+DOT(24,50,2,K)+PATH('M17 53L34 62L38 74','none',R,3);
-  return h+g(80,56,s<2?.6:.8,[club,sword,cup,coin][s],s<2?18:0)}
+  for(let i=0;i<m;i++){const x=(i-(m-1)/2)*7;
+    for(const d of[-1,1]){
+      if(s===1){const p=`M${50+d*x} 26Q${50+d*(80-i*22)} 88 ${50+d*x} 148`;
+        o+=L_(p,K,7.6)+L_(p,i%2?'#8fb6da':'#2d649f',5.6)+L_(p,'#e8f2fb',1.3)+g(50+d*x,148,.55,hilt,d*(24-i*6))}
+      else o+=g(50+x*2.2*d,90,1,P_('M-4.5-62Q0-68 4.5-62L3.5 62Q0 67-3.5 62Z',i%2?RO:VE)+L_('M-1-55V55',i%2?'#ff9b85':'#8fc47c',1)+P_('M-5-48H5V-43H-5ZM-5 43H5V48H-5Z',GR)+C_(0,-24,1.4,'#c9a15a')+C_(0,27,1.4,'#c9a15a'),d*(15+i*4))}}
+  if(n%2)o+=g(50,s===1?88:90,s===1?1.45:1.6,s===1?sword:club);
+  else if(s===0)o+=P_('M36 84Q50 80 64 84V96Q50 100 36 96Z',GR)+L_('M40 87H60M40 93H60',K,.7);
+  return o}
+// mezza figura, poi specchiata: le carte sono a due teste
+function figure(s,f){
+  const c=[VE,BL,RO,RO][s],c2=[RO,GR,VE,BL][s],sym=[g(0,0,.62,club,8),g(0,0,.6,sword,8),g(0,0,1,cup),g(0,0,.95,coin)][s];
+  const hand=(x,y)=>C_(x,y,4,'#f2c9a0');
+  const face=(x,y,old)=>P_(`M${x-10} ${y-6}Q${x-10} ${y+13} ${x} ${y+14}Q${x+10} ${y+13} ${x+10} ${y-6}Z`,'#f4cfa6')+P_(`M${x-10} ${y-6}Q${x-18} ${y+5} ${x-12} ${y+13}Q${x-7} ${y+8} ${x-9} ${y+1}ZM${x+10} ${y-6}Q${x+18} ${y+5} ${x+12} ${y+13}Q${x+7} ${y+8} ${x+9} ${y+1}Z`,old?'#ded7cb':'#8a4b1f')+L_(`M${x-7} ${y-2}q3-2 5 0M${x+2} ${y-2}q3-2 5 0`,K,.9)+C_(x-4.5,y+1,1,K,0)+C_(x+4.5,y+1,1,K,0)+L_(`M${x} ${y+1}l-1.5 5h2.5M${x-3.5} ${y+9}q3.5 2 7 0`,K,.8)+`<circle cx="${x-6}" cy="${y+6}" r="2" fill="#e2533f" opacity=".35"/><circle cx="${x+6}" cy="${y+6}" r="2" fill="#e2533f" opacity=".35"/>`;
+  const body=P_('M20 90L24 70Q28 56 42 53L50 58L58 53Q72 56 76 70L80 90Z',c,K,1.1)+P_('M40 58L50 90L60 58L50 63Z',c2)+L_('M50 66V88','#fff3c4',.8)+[69,76,83].map(y=>C_(50,y,1.3,GR,.4)).join('')+P_('M22 83H78V90H21Z',GR)+[28,36,44,56,64,72].map(x=>`<path d="M${x} 84.5l2 2l-2 2l-2-2Z" fill="#8c1c17"/>`).join('')+L_('M29 66Q34 74 32 82M71 66Q66 74 68 82',K,.8);
+  const arms=P_('M27 64Q12 68 14 78L22 82L32 72Z',c2)+hand(17,79)+P_('M73 64Q86 66 85 56L77 52L68 66Z',c2)+hand(81,52);
+  if(f===0)return body+arms+P_('M36 53L42 49L46 55L50 50L54 55L58 49L64 53L50 60Z','#fff8e6')+face(50,37)+P_('M37 32Q36 17 52 17Q66 18 63 31Q50 25 37 32Z',RO)+P_('M37 32Q50 25 63 31L62 35Q50 30 38 35Z',GR)+P_('M60 22Q68 6 85 10Q76 13 74 18Q80 17 82 21Q70 20 63 27Z',VE)+C_(58,25,2.2,BL)+g(83,42,.85,sym);
+  if(f===2)return P_('M12 90Q14 62 34 54L30 90ZM88 90Q86 62 66 54L70 90Z',c2)+body+arms+P_('M32 56Q50 74 68 56L62 50L38 50Z','#fffdf4')+[[38,58],[45,63],[55,63],[62,58]].map(([x,y])=>`<path d="M${x} ${y}l1.5 4l-3 0Z" fill="${K}"/>`).join('')+face(50,35,1)+P_('M40 43Q38 58 45 61Q46 67 50 69Q54 67 55 61Q62 58 60 43Q56 50 50 46Q44 50 40 43Z','#e9e3d8')+L_('M44 50q1 7 5 10M56 50q-1 7-5 10','#a89f90',.8)+P_('M34 30L31 11L40 20L43 7L50 18L57 7L60 20L69 11L66 30Z',GR,K,1.1)+P_('M34 27H66V32H34Z',GR)+[31,43,57,69].map((x,i)=>C_(x,i%3?7:11,2,RO)).join('')+C_(50,29.5,2.2,BL)+C_(41,29.5,1.5,RO)+C_(59,29.5,1.5,RO)+g(83,42,.85,sym);
+  // cavallo
+  const horse=P_('M6 90Q2 66 14 50L12 34L22 45L27 33L30 48Q44 56 45 68Q44 74 37 73L27 64Q24 76 34 90Z','#b9793f',K,1.2)+P_('M13 47Q1 60 3 84L10 72L9 86Q15 72 18 58Z','#4a2a12')+C_(25,52,2,K,0)+C_(24.4,51.4,.6,'#fff',0)+C_(41,68,1.2,K,0)+L_('M18 55L36 72M30 56L28 66',RO,2.4)+C_(28,64,2,GR);
+  return g(12,0,1,body)+g(12,2,1,P_('M27 64Q14 70 22 78L34 74Z',c2))+g(12,0,1,face(50,37)+P_('M37 32Q37 16 50 15Q63 16 63 32Q50 26 37 32Z',BL)+P_('M36 31Q50 25 64 31L63 35Q50 30 37 35Z',GR)+P_('M50 15Q52 3 68 5Q60 8 62 12Q70 11 72 16Q60 14 53 18Z',RO)+P_('M68 64Q82 66 81 55L73 52L64 66Z',c2)+hand(77,52))+horse+g(87,31,.62,sym)}
 function card(c){
   let o=`<svg viewBox="0 0 100 180" width="74">`;
-  if(c==null)return o+`<rect width="100" height="180" fill="#7c1f1f"/>`+PATH('M50 12L90 90L50 168L10 90Z','none',G,4)+`<text x="50" y="108" font-size="52" fill="${G}" text-anchor="middle">?</text></svg>`;
-  const s=c/10|0,n=c%10+1,L=n>7?'FCR'[n-8]:n;
-  o+=`<title>${L} di ${SUIT[s]}</title><rect width="100" height="180" fill="#fbf3dc"/><rect x="4" y="4" width="92" height="172" fill="none" stroke="${K}"/>`;
-  if(n>7){const h=figure(s,n-8);o+=h+g(100,180,1,h,180)}
-  else if(n===1)o+=g(50,82,[1.5,1.5,2.6,2.8][s],[club,sword,cup,coin][s])+PATH('M10 144Q50 134 90 144V162Q50 152 10 162Z',G)+`<text x="50" y="156" font-size="11" text-anchor="middle" fill="${K}">${SUIT[s].toUpperCase()}</text>`;
-  else o+=s<2?blades(n,s):SPOT[n].map(p=>g(p[0],p[1],n<4?1.5:1.15,SYM[s])).join('');
-  for(const r of[0,180])o+=`<g transform="rotate(${r} 50 90)"><rect x="5" y="5" width="20" height="23" fill="#fbf3dc"/><text x="15" y="24" font-size="21" font-weight="700" font-family="Georgia" text-anchor="middle" fill="${K}">${L}</text></g>`;
+  if(c==null)return o+`<rect width="100" height="180" fill="#f8eed2"/><rect x="5" y="5" width="90" height="170" rx="4" fill="url(#dorso)" stroke="${K}"/>`+C_(50,90,27,GR,1.5)+C_(50,90,22,RO)+`<text x="50" y="104" font-size="40" font-family="Georgia" font-weight="700" fill="#ffe9a0" text-anchor="middle">?</text></svg>`;
+  const s=c/10|0,n=c%10+1,L=n>7?'FCR'[n-8]:n,ink=['#2f6b35','#24548f','#b3261e','#8a5a08'][s];
+  o+=`<title>${L} di ${SUIT[s]}</title><rect width="100" height="180" fill="url(#carta)"/><rect x="3.5" y="3.5" width="93" height="173" rx="4" fill="none" stroke="${ink}" stroke-width="1.6"/><rect x="6.5" y="6.5" width="87" height="167" rx="2" fill="none" stroke="${K}" stroke-width=".5"/>`;
+  if(n>7){const h=figure(s,n-8);o+=h+g(100,180,1,h,180)+P_('M7 88H93V92H7Z',GR,K,.6)}
+  else if(n===1){
+    const motto=[['SE TI PERDI','TUO DANNO'],['NON TI FIDAR DI ME','SE IL CUOR TI MANCA'],['PER UN PUNTO','MARTIN PERSE LA CAPPA'],['NON VAL SAPER A CHI','HA FORTUNA CONTRA']][s];
+    o+=[-1,1].map(d=>L_(`M50 128Q${50+d*38} 116 ${50+d*34} 70Q${50+d*32} 48 ${50+d*16} 36`,'#2f6b35',1.4)+[[36,112],[34,94],[35,76],[30,56],[22,43]].map(([x,y])=>P_(`M${50+d*x} ${y}q${d*9}-3 ${d*8}-12q${-d*9} 2 ${-d*8} 12Z`,VE,K,.5)).join('')).join('')
+     +g(50,[72,70,72,76][s],[1.4,1.35,2.2,2.2][s],[club,sword,cup,coin][s])
+     +g(0,-13,1,P_('M9 138Q50 130 91 138L87 148L91 162Q50 154 9 162L13 150Z','#fff6da',ink,1.2)
+     +motto.map((t,i)=>`<text x="50" y="${146+i*9}" font-size="7" font-family="Georgia" font-weight="700" text-anchor="middle" fill="${K}" textLength="${Math.min(72,t.length*4.6)}" lengthAdjust="spacingAndGlyphs">${t}</text>`).join(''))}
+  else o+=s<2?blades(n,s):SPOT[n].map(p=>g(p[0],p[1],n<4?1.45:n<6?1.2:1.1,SYM[s])).join('');
+  for(const r of[0,180])o+=`<g transform="rotate(${r} 50 90)"><path d="M7 7H27V24Q27 31 17 31H7Z" fill="#fff6da" stroke="${ink}" stroke-width="1"/><text x="17" y="26" font-size="21" font-weight="700" font-family="Georgia" text-anchor="middle" fill="${ink}">${L}</text></g>`;
   return o+'</svg>'}
 
 let me=JSON.parse(sessionStorage.getItem('bisca')||'null'),last='',timer;
@@ -78,7 +118,7 @@ function draw(s){
   const p=s.pend,mine=s.P[s.me],N=s.P.length;
   const at=(i,rx,ry)=>{const a=Math.PI/2-(i-s.me)*2*Math.PI/N;return `left:${50+rx*Math.cos(a)}%;top:${50+ry*Math.sin(a)}%`};
   let h=`<p aria-live="polite">${s.msg}</p><div id="t">`;
-  h+=s.P.map((x,i)=>`<div class="seat ${i===s.turn?'on':''} ${x.lives>0?'':'out'}" style="${at(i,37,41)}"><b>${i===s.me?'Tu':x.name}${x.off&&i!==s.me?' (assente)':''}${i===s.dealer?' 🂠':''}</b><span class="h">${'♥'.repeat(Math.max(x.lives,0))}</span><div>${x.bid==null?'':s.blind?(x.bid?'vince':'perde'):'chiama '+x.bid+' · prese '+x.got}</div>${s.blind&&i!==s.me&&x.hand.length?card(x.hand[0]):''}</div>`).join('');
+  h+=s.P.map((x,i)=>`<div class="seat ${i===s.turn?'on':''} ${x.lives>0?'':'out'}" style="${at(i,37,41)}"><b><span class="av">${x.name.charAt(0).toUpperCase()}</span>${i===s.me?'Tu':x.name}${i===s.dealer?'<span class="dl" title="mazziere">M</span>':''}</b>${x.off&&i!==s.me?'<em>assente</em> ':''}<span class="h">${'♥'.repeat(Math.max(x.lives,0))}<i>${'♥'.repeat(3-Math.max(x.lives,0))}</i></span><div>${x.bid==null?'':s.blind?(x.bid?'vince':'perde'):'chiama '+x.bid+' · prese '+x.got}</div>${s.blind&&i!==s.me&&x.hand.length?card(x.hand[0]):''}</div>`).join('');
   h+=s.table.map(t=>`<div class="play" data-i="${t.i}" data-c="${t.c}" style="${at(t.i,20,25)}">${card(t.c)}${t.c===30?(t.v>0?'alto':'basso'):''}</div>`).join('');
   h+='</div>';
   if(!s.started)h+=`<p>Codice <b>${s.code}</b></p><button class="b" onclick="invite('${s.code}')">Invita amici</button>`+(s.me===0?`<button class="b" ${N<4?'disabled':''} onclick="act('start')">Inizia partita</button>`:'');
@@ -128,7 +168,7 @@ function ring(){app.querySelectorAll('.seat').forEach((e,i)=>{
   e.style.outline=i===timed?'none':'';
   if(i!==timed){e.style.background='';return}
   const f=Math.max(0,(deadline-performance.now())/total),col=f*total>10000?'#e8b64c':'#ff4d4d';
-  e.style.background=`linear-gradient(#10241b,#10241b) padding-box,conic-gradient(${col} ${f*360}deg,#0006 0) border-box`})}
+  e.style.background=`linear-gradient(#17120e,#17120e) padding-box,conic-gradient(${col} ${f*360}deg,#0006 0) border-box`})}
 setInterval(ring,100);
 function chat(s){
   $('open').hidden=false;const top=s.chat.length?s.chat[s.chat.length-1].id:0;
