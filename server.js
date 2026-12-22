@@ -4,11 +4,12 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms*SPEED));
 const val=(c,hi)=>c===ASSO?(hi?99:-1):c;
 const alive=R=>R.P.filter(p=>p.lives>0);
 const order=(R,from)=>R.P.map((_,k)=>(from+k)%R.P.length).filter(i=>R.P[i].lives>0);
-// Aspetta la scelta di un giocatore; dopo 60 secondi sceglie la prima
+// Aspetta la scelta di un giocatore; allo scadere del tempo sceglie la prima
 function ask(R,i,kind,opts){return new Promise(res=>{
+  const ms=kind==='bid'?20000:30000;
   const done=v=>{clearTimeout(t);R.pend=null;res(v)};
-  const t=setTimeout(()=>done(opts[0]),60000*SPEED);
-  R.pend={i,kind,opts,done};R.turn=i;
+  const t=setTimeout(()=>done(opts[0]),ms*SPEED);
+  R.pend={i,kind,opts,done,id:R.seq=(R.seq||0)+1,end:Date.now()+ms*SPEED,ms};R.turn=i;
 })}
 async function round(R){
   const d=[...Array(40).keys()];for(let k=39;k;k--){const j=crypto.randomInt(k+1);[d[k],d[j]]=[d[j],d[k]]}
@@ -53,7 +54,7 @@ async function game(R){
 }
 // Ogni giocatore riceve solo quello che può vedere
 function view(R,me){
-  return {code:R.code,me,msg:R.msg,started:R.started,turn:R.turn,dealer:R.dealer,blind:R.blind,table:R.table,
+  return {code:R.code,me,chat:R.chat||[],timer:R.pend?{i:R.pend.i,id:R.pend.id,left:R.pend.end-Date.now(),ms:R.pend.ms}:null,msg:R.msg,started:R.started,turn:R.turn,dealer:R.dealer,blind:R.blind,table:R.table,
     pend:R.pend&&R.pend.i===me?{kind:R.pend.kind,opts:R.pend.opts}:null,
     P:R.P.map((p,i)=>({name:p.name,lives:p.lives,bid:p.bid,got:p.got,
       hand:R.blind?(i===me?p.hand.map(()=>null):p.hand):(i===me?p.hand:[])}))};
@@ -75,6 +76,8 @@ function handle(q){
   }
   const R=rooms[q.code],me=R?R.P.findIndex(p=>p.token===q.token):-1;
   if(me<0)return{error:'Stanza scaduta',gone:true};
+  const text=String(q.v||'').trim().slice(0,120);
+  if(q.a==='chat'&&text){R.chat=[...(R.chat||[]),{n:R.P[me].name,t:text,id:R.said=(R.said||0)+1}].slice(-30)}
   if(q.a==='start'&&me===0&&!R.started&&R.P.length>=4)game(R);
   if(q.a==='play'&&R.pend&&R.pend.i===me&&R.pend.opts.includes(q.v))R.pend.done(q.v);
   return view(R,me);
