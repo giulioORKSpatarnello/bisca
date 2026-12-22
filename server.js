@@ -6,7 +6,7 @@ const alive=R=>R.P.filter(p=>p.lives>0);
 const order=(R,from)=>R.P.map((_,k)=>(from+k)%R.P.length).filter(i=>R.P[i].lives>0);
 // Aspetta la scelta di un giocatore; allo scadere del tempo sceglie la prima
 function ask(R,i,kind,opts){return new Promise(res=>{
-  const ms=kind==='bid'?20000:30000;
+  const ms=kind==='bid'?30000:20000;
   const done=v=>{clearTimeout(t);R.pend=null;res(v)};
   const t=setTimeout(()=>done(opts[0]),ms*SPEED);
   R.pend={i,kind,opts,done,id:R.seq=(R.seq||0)+1,end:Date.now()+ms*SPEED,ms};R.turn=i;

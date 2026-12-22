@@ -38,8 +38,23 @@ svg{border-radius:7px}
 button.b{background:linear-gradient(#ffe09a,#d49b2f);box-shadow:0 3px 0 #7a5312,0 5px 10px #0007}button.b:active{translate:0 2px;box-shadow:0 1px 0 #7a5312}
 input{background:#fbf3dc;color:#2b1a10;box-shadow:inset 0 2px 4px #0004}
 #t+p{margin-top:34px}
+.seat .dl{position:absolute;top:-9px;right:-7px;margin:0;width:20px;height:20px;line-height:20px;padding:0;border-radius:50%;font-size:11px;box-shadow:0 0 0 2px #f6ecd6}
+#open.new{background:linear-gradient(#ff6a55,#c4261d);color:#fff;box-shadow:0 3px 0 #6f120f,0 0 0 0 #ff5a47;animation:pulse 1.2s infinite}
+#open .n{display:inline-block;min-width:20px;margin-left:6px;border-radius:10px;background:#fff;color:#b3261e;font-size:13px;line-height:20px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #ff5a47cc}100%{box-shadow:0 0 0 14px #ff5a4700}}
+#toast{position:fixed;top:calc(62px + env(safe-area-inset-top));right:8px;max-width:min(300px,85vw);padding:10px 14px;border:0;border-radius:14px 4px 14px 14px;background:#fbf3dc;color:#2b1a10;font:15px system-ui,sans-serif;text-align:left;overflow-wrap:anywhere;box-shadow:0 8px 20px #000a;z-index:5;cursor:pointer}
+#win{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0009;overflow:hidden;z-index:10;cursor:pointer}
+#toast[hidden],#win[hidden]{display:none}
+#win .card{position:relative;margin:20px;padding:22px 30px;border-radius:18px;background:linear-gradient(#fffaea,#ecdcae);color:#2b1a10;border:4px solid #d49b2f;font:700 26px Georgia,serif;overflow-wrap:anywhere;animation:pop .6s cubic-bezier(.2,1.6,.4,1) both;z-index:1}
+#win .card div{font-size:56px;line-height:1.2}
+#win i{position:absolute;top:-30px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,#24548f 0 14%,#b3261e 16% 52%,#e8b64c 55%);animation:fall linear both}
+#win i:nth-child(3n){width:9px;height:18px;border-radius:2px;background:#e8b64c}#win i:nth-child(4n){width:9px;height:16px;border-radius:2px;background:#e2533f}
+@keyframes pop{from{scale:.2;opacity:0}to{scale:1;opacity:1}}@keyframes fall{to{translate:0 110vh;rotate:720deg}}
+@media(prefers-reduced-motion:reduce){#open.new,#win .card{animation:none}#win i{display:none}}
 </style></head><body><h1>Bisca</h1><div id="app"></div>
 <button class="b" id="open" hidden>Chat</button>
+<button id="toast" hidden></button>
+<div id="win" hidden></div>
 <div id="chat" hidden><div id="msgs" aria-live="polite"></div><div><input id="say" maxlength="120" placeholder="Scrivi un messaggio" aria-label="Messaggio"><button class="b" id="send">Invia</button></div></div><script>
 const K='#2b1a10',SUIT=['Bastoni','Spade','Coppe','Denari'];
 const g=(x,y,s,d,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${d}</g>`;
@@ -114,12 +129,12 @@ async function act(a,v){
   await post({...me,a,v});poll()}
 function invite(code){const url=location.origin+'/#'+code;navigator.share?navigator.share({url}).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>alert('Link copiato'))}
 function draw(s){
-  if(s.gone){if(saved()?.token===me?.token)keep(null);me=null;sessionStorage.removeItem('bisca');$('open').hidden=$('chat').hidden=true;return lobby(s.error)}
-  chat(s);clock(s);const j=JSON.stringify({...s,chat:0,timer:0});if(j===last)return;last=j;
+  if(s.gone){if(saved()?.token===me?.token)keep(null);me=null;sessionStorage.removeItem('bisca');$('open').hidden=$('chat').hidden=$('toast').hidden=$('win').hidden=true;return lobby(s.error)}
+  chat(s);clock(s);party(s);const j=JSON.stringify({...s,chat:0,timer:0});if(j===last)return;last=j;
   const p=s.pend,mine=s.P[s.me],N=s.P.length;
   const at=(i,rx,ry)=>{const a=Math.PI/2-(i-s.me)*2*Math.PI/N;return `left:${50+rx*Math.cos(a)}%;top:${50+ry*Math.sin(a)}%`};
   let h=`<p aria-live="polite">${s.msg}</p><div id="t">`;
-  h+=s.P.map((x,i)=>`<div class="seat ${i===s.turn?'on':''} ${x.lives>0?'':'out'}" style="${at(i,37,41)}"><b><span class="av">${x.name.charAt(0).toUpperCase()}</span>${i===s.me?'Tu':x.name}${i===s.dealer?'<span class="dl" title="mazziere">M</span>':''}</b>${x.off&&i!==s.me?'<em>assente</em> ':''}<span class="h">${'♥'.repeat(Math.max(x.lives,0))}<i>${'♥'.repeat(3-Math.max(x.lives,0))}</i></span><div>${x.bid==null?'':s.blind?(x.bid?'vince':'perde'):'chiama '+x.bid+' · prese '+x.got}</div>${s.blind&&i!==s.me&&x.hand.length?card(x.hand[0]):''}</div>`).join('');
+  h+=s.P.map((x,i)=>`<div class="seat ${i===s.turn?'on':''} ${x.lives>0?'':'out'}" style="${at(i,37,41)}"><b><span class="av">${x.name.charAt(0).toUpperCase()}</span>${i===s.me?'Tu':x.name}</b>${i===s.dealer?'<span class="dl" title="mazziere">M</span>':''}${x.off&&i!==s.me?'<em>assente</em> ':''}<span class="h">${'♥'.repeat(Math.max(x.lives,0))}<i>${'♥'.repeat(3-Math.max(x.lives,0))}</i></span><div>${x.bid==null?'':s.blind?(x.bid?'vince':'perde'):'chiama '+x.bid+' · prese '+x.got}</div>${s.blind&&i!==s.me&&x.hand.length?card(x.hand[0]):''}</div>`).join('');
   h+=s.table.map(t=>`<div class="play" data-i="${t.i}" data-c="${t.c}" style="${at(t.i,20,25)}">${card(t.c)}${t.c===30?(t.v>0?'alto':'basso'):''}</div>`).join('');
   h+='</div>';
   if(!s.started)h+=`<p>Codice <b>${s.code}</b></p><button class="b" onclick="invite('${s.code}')">Invita amici</button>`+(s.me===0?`<button class="b" ${N<3?'disabled':''} onclick="act('start')">Inizia partita</button>`:'');
@@ -171,12 +186,34 @@ function ring(){app.querySelectorAll('.seat').forEach((e,i)=>{
   const f=Math.max(0,(deadline-performance.now())/total),col=f*total>10000?'#e8b64c':'#ff4d4d';
   e.style.background=`linear-gradient(#17120e,#17120e) padding-box,conic-gradient(${col} ${f*360}deg,#0006 0) border-box`})}
 setInterval(ring,100);
+let hide;
+function button(){
+  const b=$('open'),closed=$('chat').hidden,unread=closed?latest-read:0;
+  b.classList.toggle('new',unread>0);b.textContent=closed?'Chat':'Chiudi';
+  if(unread>0){const n=document.createElement('span');n.className='n';n.textContent=unread;b.append(n)}
+  if(!closed)$('toast').hidden=true}
 function chat(s){
   $('open').hidden=false;const top=s.chat.length?s.chat[s.chat.length-1].id:0;
-  if(top!==latest){latest=top;$('msgs').replaceChildren(...s.chat.map(m=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=m.n+': ';p.append(b,m.t);return p}));$('msgs').scrollTop=1e6}
+  if(top!==latest){
+    const m=s.chat[s.chat.length-1];latest=top;
+    $('msgs').replaceChildren(...s.chat.map(m=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=m.n+': ';p.append(b,m.t);return p}));$('msgs').scrollTop=1e6;
+    // anteprima del messaggio altrui quando la chat è chiusa
+    if(m&&$('chat').hidden&&m.n!==s.P[s.me].name){const b=document.createElement('b');b.textContent=m.n+': ';$('toast').replaceChildren(b,m.t);$('toast').hidden=false;clearTimeout(hide);hide=setTimeout(()=>$('toast').hidden=true,5000)}
+  }
   if(!$('chat').hidden)read=latest;
-  $('open').textContent=!$('chat').hidden?'Chiudi':latest>read?'Chat ('+(latest-read)+')':'Chat'}
-$('open').onclick=()=>{$('chat').hidden=!$('chat').hidden;if(!$('chat').hidden){read=latest;$('msgs').scrollTop=1e6}$('open').textContent=$('chat').hidden?'Chat':'Chiudi'};
+  button()}
+function openChat(open){$('chat').hidden=!open;if(open){read=latest;$('msgs').scrollTop=1e6}button()}
+$('open').onclick=()=>openChat($('chat').hidden);
+$('toast').onclick=()=>openChat(true);
+// festa per il vincitore: una volta sola a fine partita
+let won=false;
+function party(s){
+  if(s.started||!s.msg.startsWith('Ha vinto ')){won=false;$('win').hidden=true;return}
+  if(won)return;won=true;
+  const name=s.msg.slice(9,-1),w=$('win'),box=document.createElement('div'),cup=document.createElement('div');
+  box.className='card';cup.textContent='🏆';box.append(cup,name===s.P[s.me].name?'Hai vinto!':'Ha vinto '+name+'!');
+  w.replaceChildren(box,...[...Array(70)].map(()=>{const i=document.createElement('i');i.style.cssText=`left:${Math.random()*100}%;animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*1.8}s`;return i}));
+  w.hidden=false;w.onclick=()=>w.hidden=true;setTimeout(()=>w.hidden=true,7000)}
 async function send(){const v=$('say').value.trim();if(!v||!me)return;$('say').value='';await act('chat',v)}
 $('send').onclick=send;$('say').onkeydown=e=>{if(e.key==='Enter')send()};
 async function poll(){clearTimeout(timer);if(!me)return;const n=++seq;try{const r=await post({...me,a:'state'});if(n!==seq)return;draw(r)}catch{}clearTimeout(timer);timer=setTimeout(poll,400)}
