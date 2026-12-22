@@ -71,6 +71,9 @@ button.b[aria-pressed="false"]{opacity:.55}
 @keyframes zoom{from{scale:.35;opacity:0}to{scale:1;opacity:1}}
 @keyframes lose{30%{scale:1.6;color:#fff}100%{scale:.52;color:#6d6560}}
 @media(prefers-reduced-motion:reduce){#lives .card{animation:none}#lives .now{animation-duration:.01s}}
+#rules{position:fixed;inset:0;z-index:12;display:flex;background:#000c;overflow:auto;padding:14px;touch-action:pan-y}#rules[hidden]{display:none}
+#rules .card{margin:auto;width:min(420px,100%);padding:6px 18px 18px;border-radius:16px;background:#1c1612;border:3px solid #d9ad5a;color:#f6ecd6;text-align:left}
+#rules h2{text-align:center;font-size:28px;margin:10px 0}#rules h3{margin:16px 0 4px;color:#e8b64c;font-size:17px}#rules p{margin:6px 0;line-height:1.5}#rules .b{display:block;margin:18px auto 0}
 #style{display:block;margin:6px auto;padding:6px 10px;border:0;background:none;color:#f6ecd6aa;font:13px system-ui,sans-serif;text-decoration:underline;cursor:pointer}
 body.ps1{font-family:VT323,"Courier New",monospace;font-size:18px}
 .ps1 h1{font:400 46px VT323,monospace;letter-spacing:.12em;color:#ffd23f;text-shadow:1px 1px 0 #d0661b,2px 2px 0 #d0661b,3px 3px 0 #8c2f18,4px 4px 0 #8c2f18,5px 5px 0 #000;transform:perspective(200px) rotateX(14deg)}
@@ -135,12 +138,31 @@ body.ps1{font-size:15px;line-height:1.35}
 .ps1 #win .card{font-size:20px;line-height:1.6;text-align:center}.ps1 #win .card div{font-size:50px}.ps1 #win .card.plat{box-shadow:0 -5px 0 #e8f0ff,0 5px 0 #e8f0ff,-5px 0 0 #e8f0ff,5px 0 0 #e8f0ff,0 0 40px #cfe0ff}
 .ps1 button.b,.ps1 input{font-family:BiscaPixel,monospace}.ps1 .seat{width:94px}.ps1 .seat b.long{font-size:10px}.ps1 .seat b.long .av{display:none}
 .ps1 .seat b.long{white-space:normal;line-height:1.2;padding:0 2px}
+.ps1 #rules h2,.ps1 #rules h3,.ps1 #rules p{font-family:BiscaPixel,monospace;font-weight:400;-webkit-font-smoothing:none}
+.ps1 #rules .card{border:0;border-radius:0;background:#1c2624;box-shadow:0 -5px 0 #d9ad5a,0 5px 0 #d9ad5a,-5px 0 0 #d9ad5a,5px 0 0 #d9ad5a}
+.ps1 #rules h2{font-size:25px;color:#ffc56a;text-shadow:3px 3px 0 #000}.ps1 #rules h3{font-size:15px;color:#ffc56a}.ps1 #rules p{font-size:12.5px;line-height:1.75}
 </style></head><body><h1>Bisca</h1><div id="app"></div>
 <button id="style"></button>
 <div id="vhs" hidden aria-hidden="true"></div>
 <button class="b" id="open" hidden>Chat</button>
 <button id="toast" hidden></button>
 <div id="win" hidden></div>
+<div id="rules" hidden role="dialog" aria-modal="true" aria-labelledby="rt"><div class="card">
+<h2 id="rt">Regole</h2>
+<h3>Lo scopo</h3><p>Si gioca da 3 a 8 con 40 carte. Ognuno ha 3 vite: vince l'ultimo rimasto.</p>
+<h3>Le mani</h3><p>Si distribuiscono 5 carte, poi 4, 3, 2, 1 e si ricomincia da 5. Ogni volta si rimescola tutto il mazzo. A ogni mano il mazziere passa a chi sta alla sua destra.</p>
+<h3>La chiamata</h3><p>Guardi le tue carte e dici quante prese farai, da 0 a tutte. Comincia chi sta alla destra del mazziere, che parla per ultimo.</p>
+<p>Il mazziere non può scegliere il numero che renderebbe il totale delle chiamate uguale alle carte in mano.</p>
+<h3>Le prese</h3><p>Ognuno gioca una carta: vince la più alta, senza obbligo di seme. Apre chi sta alla destra del mazziere, poi chi ha preso.</p>
+<h3>La forza delle carte</h3><p>Dal seme più basso: bastoni, spade, coppe, denari. Ogni carta di un seme batte tutte quelle dei semi sotto.</p>
+<p>Nello stesso seme: 1, 2, 3, 4, 5, 6, 7, fante (F), cavallo (C), re (R).</p>
+<h3>L'asso di denari</h3><p>Quando lo giochi scegli se è la carta più alta o la più bassa di tutte.</p>
+<h3>Le vite</h3><p>Perdi una vita per ogni presa in più o in meno rispetto alla chiamata.</p>
+<h3>La mano da 1 carta</h3><p>La tua carta è sulla fronte: vedi quelle degli altri ma non la tua. Dichiari se vinci o perdi. Il totale non ha limiti, quindi potete salvarvi tutti. L'asso di denari vale alto se hai detto vinco, basso se hai detto perdo.</p>
+<h3>Spareggio</h3><p>Se gli ultimi escono insieme, tornano con 1 vita e si continua.</p>
+<h3>Il tempo</h3><p>30 secondi per chiamare, 20 per giocare. Se scadono, il gioco chiama il numero più basso possibile o butta la carta più bassa. Nella mano da 1 dice vinco.</p>
+<h3>Platino</h3><p>Se vinci con tutte e 3 le vite, hai platinato la bisca.</p>
+<button class="b" id="rclose" onclick="rules(false)">Chiudi</button></div></div>
 <div id="lives" hidden role="status"></div>
 <div id="ace" hidden role="dialog" aria-label="Asso di denari"><div><p>Come giochi l'asso di denari?</p><button class="b" id="hi">Alto</button><button class="b" id="lo">Basso</button><br><button id="no">Annulla</button></div></div>
 <div id="chat" hidden><div id="msgs" aria-live="polite"></div><div><input id="say" maxlength="120" placeholder="Scrivi un messaggio" aria-label="Messaggio"><button class="b" id="send">Invia</button></div></div><script>
@@ -218,9 +240,11 @@ function lobby(err=''){
   let h;
   if(panel==='friends')h=nameBox+`<p><button class="b" onclick="enter('create')">Crea stanza</button></p><p><input id="k" placeholder="Codice" size="8" value="${location.hash.slice(1).replace(/\W/g,'')}"><button class="b" onclick="enter('join')">Entra</button></p><p><button class="b alt" onclick="go('menu')">Indietro</button></p>`;
   else if(panel==='bots')h=nameBox+`<p>Difficoltà</p><div>${['facile','medio','difficile'].map(l=>`<button ${pressed(l===level)} onclick="choose('${l}',rivals)">${l[0].toUpperCase()+l.slice(1)}</button>`).join('')}</div><p>Quanti bot?</p><div>${[2,3,4,5,6,7].map(r=>`<button ${pressed(r===rivals)} onclick="choose(level,${r})">${r}</button>`).join('')}</div><p><button class="b" onclick="solo()">Gioca</button> <button class="b alt" onclick="go('menu')">Indietro</button></p>`;
-  else h=back+`<p><button class="b big-b" onclick="go('friends')">Gioca con gli amici</button></p><p><button class="b big-b" onclick="go('bots')">Gioca contro i bot</button></p>`;
+  else h=back+`<p><button class="b big-b" onclick="go('friends')">Gioca con gli amici</button></p><p><button class="b big-b" onclick="go('bots')">Gioca contro i bot</button></p><p><button class="b alt" onclick="rules(true)">Regole</button></p>`;
   app.innerHTML=h+`<p>${err}</p>`;
   const i=document.getElementById('n');if(i)i.value=myName}
+function rules(open){const r=$('rules');r.hidden=!open;if(open){r.scrollTop=0;$('rclose').focus({preventScroll:true})}}
+addEventListener('keydown',e=>{if(e.key==='Escape')rules(false)});
 function begin(r){me=r;last='';keep(me);sessionStorage.setItem('bisca',JSON.stringify(me));poll()}
 async function solo(){myName=n.value;const r=await post({a:'solo',name:myName,level,bots:rivals});if(r.error)return lobby(r.error);begin(r)}
 async function enter(a){myName=n.value;const r=await post({a,name:n.value,code:k.value.trim()});
