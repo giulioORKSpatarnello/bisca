@@ -5,7 +5,11 @@ const val=(c,hi)=>c===ASSO?(hi?99:-1):c;
 const alive=R=>R.P.filter(p=>p.lives>0);
 const order=(R,from)=>R.P.map((_,k)=>(from+k)%R.P.length).filter(i=>R.P[i].lives>0);
 // ---- bot: conoscono solo ciò che vedrebbe un giocatore al loro posto ----
-const BOTNAMES=['Gino','Pina','Tony','Rocco','Nando','Jolanda','Spartaco','Wanda'];
+// nomi dalla scena alternativa italiana
+const BOTNAMES=['Post Nebbia','Fight Pausa','Visconti','New Candys','Coca Puma','Laguna Bollente','Gaia Morelli','Vinnie Marakas','Satantango','TA GA DA','Planet Opal','Vanarin','Jesse the Faccio','Gazebo Penguins','Cavalli Mongoli','Umarell','Yuma Birch','Puà'];
+// a rotazione: un nome non torna finché non sono usciti tutti gli altri
+let botDeck=[];
+function botNames(n,me){const out=[];while(out.length<n){if(!botDeck.length)botDeck=shuffle([...BOTNAMES]);const b=botDeck.pop();if(!out.includes(b)&&b.toLowerCase()!==me.toLowerCase())out.push(b)}return out}
 const rand=n=>crypto.randomInt(n),pick=a=>a[rand(a.length)];
 function shuffle(a){for(let k=a.length-1;k>0;k--){const j=rand(k+1);[a[k],a[j]]=[a[j],a[k]]}return a}
 // dichiarazione "a occhio": quante carte della mano sono abbastanza alte
@@ -140,7 +144,7 @@ function handle(q){
     const n=Math.max(2,Math.min(7,q.bots|0)),level=['facile','medio','difficile'].includes(q.level)?q.level:'medio';
     const code=crypto.randomBytes(3).toString('hex').toUpperCase(),token=crypto.randomUUID(),me=name||'Tu';
     const player=(name,extra)=>({name,seen:Date.now(),lives:3,hand:[],got:0,bid:null,...extra});
-    const bots=shuffle(BOTNAMES.filter(b=>b.toLowerCase()!==me.toLowerCase())).slice(0,n);
+    const bots=botNames(n,me);
     const R=rooms[code]={code,solo:true,level,P:[player(me,{token}),...bots.map(b=>player(b,{bot:true}))],table:[],started:false,turn:-1,dealer:-1,msg:''};
     setTimeout(()=>delete rooms[code],6*3600e3).unref();game(R);
     return{code,token};
