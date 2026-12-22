@@ -1,0 +1,40 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bisca</title><style>
+body{margin:auto;max-width:560px;padding:16px;background:#241a3a;color:#f1ecfa;font:16px system-ui,sans-serif}
+.p{display:flex;gap:8px;padding:6px}.p b{flex:1}.on{background:#352852}.out{opacity:.4}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}figure{margin:0;text-align:center;font-size:12px}
+.c{width:62px;height:92px;border-radius:8px;background:#fffdf6;color:#241a3a;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 24px serif;border:0}
+.c small{font:11px system-ui}.s0{color:#2f6b35}.s1{color:#24548f}.s2{color:#a3214f}.s3{color:#8a6100}
+button.b,input{font:inherit;padding:10px;border-radius:6px;border:0}button.b{background:#f0b43c;color:#241a3a}
+</style></head><body><h1>Bisca</h1><div id="app"></div><script>
+const S=['Bastoni','Spade','Coppe','Denari'],N=['A','2','3','4','5','6','7','F','C','R'];
+let me=JSON.parse(sessionStorage.getItem('bisca')||'null'),last='';
+const app=document.getElementById('app');
+const post=q=>fetch('/',{method:'POST',body:JSON.stringify(q)}).then(r=>r.json());
+const inner=c=>c==null?'?<small>in fronte</small>':N[c%10]+'<small>'+S[c/10|0]+'</small>';
+const fig=(c,t)=>`<figure><div class="c s${c==null?'':c/10|0}">${inner(c)}</div>${t}</figure>`;
+function lobby(err=''){
+  app.innerHTML=`<p><input id="n" placeholder="Il tuo nome" maxlength="12"></p><p><button class="b" onclick="enter('create')">Crea stanza</button></p><p><input id="k" placeholder="Codice" value="${location.hash.slice(1).replace(/\W/g,'')}"> <button class="b" onclick="enter('join')">Entra</button></p><p>${err}</p>`;
+}
+async function enter(a){const r=await post({a,name:n.value,code:k.value.trim()});
+  if(r.error)return lobby(r.error);me=r;last='';sessionStorage.setItem('bisca',JSON.stringify(me));poll()}
+async function act(a,v){draw(await post({...me,a,v}))}
+function draw(s){
+  if(s.gone){me=null;sessionStorage.removeItem('bisca');return lobby(s.error)}
+  const j=JSON.stringify(s);if(j===last)return;last=j;
+  const link=location.origin+'/#'+s.code,p=s.pend,mine=s.P[s.me];
+  let h=s.P.map((x,i)=>`<div class="p ${i===s.turn?'on':''} ${x.lives>0?'':'out'}"><b>${x.name}${i===s.me?' (tu)':''}${i===s.dealer?' · mazziere':''}</b><span>${x.bid==null?'':s.blind?(x.bid?'vince':'perde'):'chiama '+x.bid+', prese '+x.got}</span><span>${'♥'.repeat(Math.max(x.lives,0))}</span></div>`).join('');
+  h+=`<p aria-live="polite">${s.msg}</p><div class="row">${s.table.map(t=>fig(t.c,s.P[t.i].name+(t.c===30?(t.v>0?', alto':', basso'):''))).join('')}</div>`;
+  if(s.blind&&s.started)h+=`<div class="row">${s.P.map((x,i)=>i!==s.me&&x.hand.length?fig(x.hand[0],x.name):'').join('')}</div>`;
+  if(!s.started)h+=`<p>Codice <b>${s.code}</b><br>${link}</p>`+(s.me===0?`<button class="b" ${s.P.length<4?'disabled style="opacity:.4"':''} onclick="act('start')">Inizia partita</button>`:'');
+  if(p&&p.kind==='bid')h+=`<div class="row">${p.opts.map(v=>`<button class="b" onclick="act('play','${v}')">${s.blind?(v==='1'?'Vinco':'Perdo'):v}</button>`).join('')}</div>`;
+  h+='<div class="row">'+mine.hand.map((c,n)=>{
+    if(!p||p.kind!=='card')return fig(c,'');
+    if(c===30)return fig(c,`<br><button class="b" onclick="act('play','${n}:1')">Alto</button> <button class="b" onclick="act('play','${n}:0')">Basso</button>`);
+    return `<button class="c s${c/10|0}" onclick="act('play','${n}:1')">${inner(c)}</button>`}).join('')+'</div>';
+  app.innerHTML=h;
+}
+let timer;
+async function poll(){clearTimeout(timer);if(!me)return;try{draw(await post({...me,a:'state'}))}catch{}timer=setTimeout(poll,1000)}
+me?poll():lobby();
+</script></body></html>
