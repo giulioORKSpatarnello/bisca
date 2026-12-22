@@ -225,6 +225,7 @@ function animate(s){
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches,seats=app.querySelectorAll('.seat'),plays=app.querySelectorAll('.play');
   const hand=[...document.getElementById('hand').children];
   hand.forEach((e,k)=>e.dataset.c=s.P[s.me].hand[k]);
+  const now=Object.fromEntries(hand.map(e=>{const r=e.getBoundingClientRect();return[e.dataset.c,r.left+r.width/2]}));
   if(!still){
     plays.forEach(e=>{if(seen.has(e.dataset.c))return;
       const mine=+e.dataset.i===s.me,img=e.querySelector('svg'),start=(mine&&from)||seats[e.dataset.i].getBoundingClientRect(),end=img.getBoundingClientRect(),o={duration:600,easing:EASE};
@@ -235,10 +236,10 @@ function animate(s){
     if(s.msg.startsWith('Presa di')&&seats[s.turn])plays.forEach(e=>e.animate([{translate:'0px 0px',opacity:1},{translate:delta(seats[s.turn].getBoundingClientRect(),e.getBoundingClientRect()),opacity:0}],{delay:2300,duration:850,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'}));
     if(hand.length>held)hand.forEach((e,k)=>e.animate([{translate:'0 -220px',opacity:0,rotate:'-12deg'},{translate:'0 0',opacity:1}],{duration:600,delay:k*110,easing:EASE,fill:'backwards'}));
     // le carte rimaste si richiudono senza scatti
-    else hand.forEach(e=>{const old=before[e.dataset.c];if(old){const dx=old.left-e.getBoundingClientRect().left;if(Math.abs(dx)>1)e.animate([{translate:dx+'px 0'},{translate:'0px 0px'}],{duration:400,easing:EASE})}});
+    else hand.forEach(e=>{const old=before[e.dataset.c];if(old){const dx=old-now[e.dataset.c];if(Math.abs(dx)>1)e.animate([{translate:dx+'px 0'},{translate:'0px 0px'}],{duration:400,easing:EASE})}});
   }
   seen=new Set([...plays].map(e=>e.dataset.c));held=hand.length;
-  before=Object.fromEntries(hand.map(e=>[e.dataset.c,{left:e.getBoundingClientRect().left}]));
+  before=now;
 }
 // dito: la carta sotto il polpastrello si ingrandisce; un tocco la gioca
 function lift(e){
