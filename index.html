@@ -59,22 +59,26 @@ function card(c){
 let me=JSON.parse(sessionStorage.getItem('bisca')||'null'),last='',timer;
 const app=document.getElementById('app');
 const post=q=>fetch('/',{method:'POST',body:JSON.stringify(q)}).then(r=>r.json());
+const KEY='bisca';
+const saved=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
+const keep=v=>{try{v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY)}catch{}};
+function resume(){me=saved();if(!me)return lobby();last='';sessionStorage.setItem('bisca',JSON.stringify(me));poll()}
 function lobby(err=''){
-  app.innerHTML=`<p><input id="n" placeholder="Il tuo nome" maxlength="12"></p><p><button class="b" onclick="enter('create')">Crea stanza</button></p><p><input id="k" placeholder="Codice" size="8" value="${location.hash.slice(1).replace(/\W/g,'')}"><button class="b" onclick="enter('join')">Entra</button></p><p>${err}</p>`}
+  app.innerHTML=(saved()?`<p><button class="b" onclick="resume()">Rientra nella stanza ${String(saved().code).replace(/\W/g,'')}</button></p>`:'')+`<p><input id="n" placeholder="Il tuo nome" maxlength="12"></p><p><button class="b" onclick="enter('create')">Crea stanza</button></p><p><input id="k" placeholder="Codice" size="8" value="${location.hash.slice(1).replace(/\W/g,'')}"><button class="b" onclick="enter('join')">Entra</button></p><p>${err}</p>`}
 async function enter(a){const r=await post({a,name:n.value,code:k.value.trim()});
-  if(r.error)return lobby(r.error);me=r;last='';sessionStorage.setItem('bisca',JSON.stringify(me));poll()}
+  if(r.error)return lobby(r.error);me=r;last='';keep(me);sessionStorage.setItem('bisca',JSON.stringify(me));poll()}
 let from=null,seq=0;
 async function act(a,v){
   if(a==='play'&&v.includes(':')){const e=document.getElementById('hand').children[+v.split(':')[0]];if(e)from=e.getBoundingClientRect()}
   await post({...me,a,v});poll()}
 function invite(code){const url=location.origin+'/#'+code;navigator.share?navigator.share({url}).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>alert('Link copiato'))}
 function draw(s){
-  if(s.gone){me=null;sessionStorage.removeItem('bisca');$('open').hidden=$('chat').hidden=true;return lobby(s.error)}
+  if(s.gone){if(saved()?.token===me?.token)keep(null);me=null;sessionStorage.removeItem('bisca');$('open').hidden=$('chat').hidden=true;return lobby(s.error)}
   chat(s);clock(s);const j=JSON.stringify({...s,chat:0,timer:0});if(j===last)return;last=j;
   const p=s.pend,mine=s.P[s.me],N=s.P.length;
   const at=(i,rx,ry)=>{const a=Math.PI/2-(i-s.me)*2*Math.PI/N;return `left:${50+rx*Math.cos(a)}%;top:${50+ry*Math.sin(a)}%`};
   let h=`<p aria-live="polite">${s.msg}</p><div id="t">`;
-  h+=s.P.map((x,i)=>`<div class="seat ${i===s.turn?'on':''} ${x.lives>0?'':'out'}" style="${at(i,37,41)}"><b>${i===s.me?'Tu':x.name}${i===s.dealer?' 🂠':''}</b><span class="h">${'♥'.repeat(Math.max(x.lives,0))}</span><div>${x.bid==null?'':s.blind?(x.bid?'vince':'perde'):'chiama '+x.bid+' · prese '+x.got}</div>${s.blind&&i!==s.me&&x.hand.length?card(x.hand[0]):''}</div>`).join('');
+  h+=s.P.map((x,i)=>`<div class="seat ${i===s.turn?'on':''} ${x.lives>0?'':'out'}" style="${at(i,37,41)}"><b>${i===s.me?'Tu':x.name}${x.off&&i!==s.me?' (assente)':''}${i===s.dealer?' 🂠':''}</b><span class="h">${'♥'.repeat(Math.max(x.lives,0))}</span><div>${x.bid==null?'':s.blind?(x.bid?'vince':'perde'):'chiama '+x.bid+' · prese '+x.got}</div>${s.blind&&i!==s.me&&x.hand.length?card(x.hand[0]):''}</div>`).join('');
   h+=s.table.map(t=>`<div class="play" data-i="${t.i}" data-c="${t.c}" style="${at(t.i,20,25)}">${card(t.c)}${t.c===30?(t.v>0?'alto':'basso'):''}</div>`).join('');
   h+='</div>';
   if(!s.started)h+=`<p>Codice <b>${s.code}</b></p><button class="b" onclick="invite('${s.code}')">Invita amici</button>`+(s.me===0?`<button class="b" ${N<4?'disabled':''} onclick="act('start')">Inizia partita</button>`:'');
@@ -136,4 +140,5 @@ async function send(){const v=$('say').value.trim();if(!v||!me)return;$('say').v
 $('send').onclick=send;$('say').onkeydown=e=>{if(e.key==='Enter')send()};
 async function poll(){clearTimeout(timer);if(!me)return;const n=++seq;try{const r=await post({...me,a:'state'});if(n!==seq)return;draw(r)}catch{}clearTimeout(timer);timer=setTimeout(poll,400)}
 me?poll():lobby();
+addEventListener('visibilitychange',()=>{if(!document.hidden&&me)poll()});
 </script></body></html>

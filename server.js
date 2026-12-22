@@ -56,7 +56,7 @@ async function game(R){
 function view(R,me){
   return {code:R.code,me,chat:R.chat||[],timer:R.pend?{i:R.pend.i,id:R.pend.id,left:R.pend.end-Date.now(),ms:R.pend.ms}:null,msg:R.msg,started:R.started,turn:R.turn,dealer:R.dealer,blind:R.blind,table:R.table,
     pend:R.pend&&R.pend.i===me?{kind:R.pend.kind,opts:R.pend.opts}:null,
-    P:R.P.map((p,i)=>({name:p.name,lives:p.lives,bid:p.bid,got:p.got,
+    P:R.P.map((p,i)=>({name:p.name,off:Date.now()-p.seen>8000,lives:p.lives,bid:p.bid,got:p.got,
       hand:R.blind?(i===me?p.hand.map(()=>null):p.hand):(i===me?p.hand:[])}))};
 }
 function handle(q){
@@ -70,14 +70,21 @@ function handle(q){
     }
     if(!R)return{error:'Stanza non trovata'};
     if(!name)return{error:'Scrivi il tuo nome'};
+    // rientro: stesso nome di un giocatore che risulta assente
+    const old=R.P.find(p=>p.name.toLowerCase()===name.toLowerCase());
+    if(old){
+      if(Date.now()-old.seen<8000)return{error:'Nome già in uso in questa stanza'};
+      old.seen=Date.now();return{code:R.code,token:old.token};
+    }
     if(R.started||R.P.length>=8)return{error:'Partita già iniziata o stanza piena'};
-    const token=crypto.randomUUID();R.P.push({name,token,lives:3,hand:[],got:0,bid:null});
+    const token=crypto.randomUUID();R.P.push({name,token,seen:Date.now(),lives:3,hand:[],got:0,bid:null});
     return{code:R.code,token};
   }
   const R=rooms[q.code],me=R?R.P.findIndex(p=>p.token===q.token):-1;
   if(me<0)return{error:'Stanza scaduta',gone:true};
   const text=String(q.v||'').trim().slice(0,120);
   if(q.a==='chat'&&text){R.chat=[...(R.chat||[]),{n:R.P[me].name,t:text,id:R.said=(R.said||0)+1}].slice(-30)}
+  R.P[me].seen=Date.now();
   if(q.a==='start'&&me===0&&!R.started&&R.P.length>=4)game(R);
   if(q.a==='play'&&R.pend&&R.pend.i===me&&R.pend.opts.includes(q.v))R.pend.done(q.v);
   return view(R,me);
