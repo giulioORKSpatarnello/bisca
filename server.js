@@ -65,7 +65,7 @@ function handle(q){
     let R=rooms[String(q.code||'').toUpperCase()];
     if(q.a==='create'){
       const code=crypto.randomBytes(3).toString('hex').toUpperCase();
-      R=rooms[code]={code,P:[],table:[],started:false,turn:-1,dealer:-1,msg:'In attesa di giocatori (minimo 4)'};
+      R=rooms[code]={code,P:[],table:[],started:false,turn:-1,dealer:-1,msg:'In attesa di giocatori (minimo 3)'};
       setTimeout(()=>delete rooms[code],6*3600e3).unref();
     }
     if(!R)return{error:'Stanza non trovata'};
@@ -85,7 +85,7 @@ function handle(q){
   const text=String(q.v||'').trim().slice(0,120);
   if(q.a==='chat'&&text){R.chat=[...(R.chat||[]),{n:R.P[me].name,t:text,id:R.said=(R.said||0)+1}].slice(-30)}
   R.P[me].seen=Date.now();
-  if(q.a==='start'&&me===0&&!R.started&&R.P.length>=4)game(R);
+  if(q.a==='start'&&me===0&&!R.started&&R.P.length>=3)game(R);
   if(q.a==='play'&&R.pend&&R.pend.i===me&&R.pend.opts.includes(q.v))R.pend.done(q.v);
   return view(R,me);
 }

@@ -122,7 +122,7 @@ function draw(s){
   h+=s.P.map((x,i)=>`<div class="seat ${i===s.turn?'on':''} ${x.lives>0?'':'out'}" style="${at(i,37,41)}"><b><span class="av">${x.name.charAt(0).toUpperCase()}</span>${i===s.me?'Tu':x.name}${i===s.dealer?'<span class="dl" title="mazziere">M</span>':''}</b>${x.off&&i!==s.me?'<em>assente</em> ':''}<span class="h">${'♥'.repeat(Math.max(x.lives,0))}<i>${'♥'.repeat(3-Math.max(x.lives,0))}</i></span><div>${x.bid==null?'':s.blind?(x.bid?'vince':'perde'):'chiama '+x.bid+' · prese '+x.got}</div>${s.blind&&i!==s.me&&x.hand.length?card(x.hand[0]):''}</div>`).join('');
   h+=s.table.map(t=>`<div class="play" data-i="${t.i}" data-c="${t.c}" style="${at(t.i,20,25)}">${card(t.c)}${t.c===30?(t.v>0?'alto':'basso'):''}</div>`).join('');
   h+='</div>';
-  if(!s.started)h+=`<p>Codice <b>${s.code}</b></p><button class="b" onclick="invite('${s.code}')">Invita amici</button>`+(s.me===0?`<button class="b" ${N<4?'disabled':''} onclick="act('start')">Inizia partita</button>`:'');
+  if(!s.started)h+=`<p>Codice <b>${s.code}</b></p><button class="b" onclick="invite('${s.code}')">Invita amici</button>`+(s.me===0?`<button class="b" ${N<3?'disabled':''} onclick="act('start')">Inizia partita</button>`:'');
   if(p&&p.kind==='bid')h+=`<p>${s.blind?'Vinci o perdi?':'Quante prese fai?'}</p>`+p.opts.map(v=>`<button class="b" onclick="act('play','${v}')">${s.blind?(v==='1'?'Vinco':'Perdo'):v}</button>`).join('');
   const ai=mine.hand.indexOf(30);
   if(p&&p.kind==='card'&&ai>=0)h+=`<p>Asso di denari: <button class="b" onclick="act('play','${ai}:1')">Gioca alto</button><button class="b" onclick="act('play','${ai}:0')">Gioca basso</button></p>`;
