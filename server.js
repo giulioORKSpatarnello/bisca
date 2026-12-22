@@ -114,7 +114,10 @@ async function round(R){
   before.forEach(p=>{const x=R.blind?+(p.got!==p.bid):Math.abs(p.got-p.bid);p.lives-=x;if(x)lost.push(p.name+' −'+x)});
   R.msg=lost.length?'Vite perse: '+lost.join(', '):'Nessuno perde vite';
   if(!alive(R).length){before.forEach(p=>p.lives=1);R.msg+='. Spareggio con 1 vita'}
-  R.turn=-1;await wait(7000);
+  // riepilogo vite: il tavolo si svuota, niente carte dell'ultima presa
+  R.summary={id:R.rounds=(R.rounds||0)+1,msg:R.msg,rows:before.map(p=>({i:R.P.indexOf(p),bid:p.bid,got:p.got,lives:Math.max(0,p.lives),
+    lost:R.blind?+(p.got!==p.bid):Math.abs(p.got-p.bid)}))};
+  R.table=[];R.turn=-1;await wait(7000);R.summary=null;
 }
 async function game(R){
   R.started=true;R.P.forEach(p=>p.lives=3);R.size=5;R.dealer=crypto.randomInt(R.P.length);
@@ -126,7 +129,7 @@ async function game(R){
 }
 // Ogni giocatore riceve solo quello che può vedere
 function view(R,me){
-  return {code:R.code,me,solo:!!R.solo,chat:R.chat||[],timer:R.pend?{i:R.pend.i,id:R.pend.id,left:R.pend.end-Date.now(),ms:R.pend.ms}:null,msg:R.msg,started:R.started,turn:R.turn,dealer:R.dealer,blind:R.blind,table:R.table,
+  return {code:R.code,me,summary:R.summary||null,solo:!!R.solo,chat:R.chat||[],timer:R.pend?{i:R.pend.i,id:R.pend.id,left:R.pend.end-Date.now(),ms:R.pend.ms}:null,msg:R.msg,started:R.started,turn:R.turn,dealer:R.dealer,blind:R.blind,table:R.table,
     pend:R.pend&&R.pend.i===me?{kind:R.pend.kind,opts:R.pend.opts}:null,
     P:R.P.map((p,i)=>({name:p.name,off:!p.bot&&Date.now()-p.seen>8000,lives:p.lives,bid:p.bid,got:p.got,
       hand:R.blind?(i===me?p.hand.map(()=>null):p.hand):(i===me?p.hand:[])}))};
