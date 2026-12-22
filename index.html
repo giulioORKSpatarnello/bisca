@@ -7,7 +7,7 @@ h1{margin:4px;font:700 28px Georgia,serif;color:#e8b64c}p{margin:8px}
 .seat{width:92px;font-size:12px;background:#000a;border-radius:10px;padding:4px}.seat b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .on{outline:3px solid #e8b64c}.out{opacity:.35}.h{color:#ff6b6b}
 svg{display:block;border-radius:6px;box-shadow:0 2px 6px #0008}.seat svg{width:34px;margin:3px auto}.play svg{width:38px;margin:auto}.play{font-size:11px}
-#hand{display:flex;justify-content:center;gap:6px;margin:10px 0}#hand button{padding:0;border:0;background:none;flex:0 1 74px;cursor:pointer}#hand>svg,#hand figure{flex:0 1 74px;margin:0}#hand svg{width:100%;height:auto}
+#hand{display:flex;justify-content:center;gap:6px;margin:10px 0}#hand>button{padding:0;border:0;background:none;flex:0 1 74px;cursor:pointer}#hand>svg,#hand figure{flex:0 1 74px;margin:0}#hand svg{width:100%;height:auto}
 button.b,input{font:inherit;padding:10px 14px;margin:3px;border-radius:8px;border:0}button.b{background:#e8b64c;color:#20160f;font-weight:700}button:disabled{opacity:.4}
 </style></head><body><h1>Bisca</h1><div id="app"></div><script>
 const R='#b3261e',G='#e8b64c',B='#24548f',V='#2f6b35',K='#2b1d12',SUIT=['Bastoni','Spade','Coppe','Denari'];
@@ -64,9 +64,11 @@ function draw(s){
   h+='</div>';
   if(!s.started)h+=`<p>Codice <b>${s.code}</b></p><button class="b" onclick="invite('${s.code}')">Invita amici</button>`+(s.me===0?`<button class="b" ${N<4?'disabled':''} onclick="act('start')">Inizia partita</button>`:'');
   if(p&&p.kind==='bid')h+=`<p>${s.blind?'Vinci o perdi?':'Quante prese fai?'}</p>`+p.opts.map(v=>`<button class="b" onclick="act('play','${v}')">${s.blind?(v==='1'?'Vinco':'Perdo'):v}</button>`).join('');
+  const ai=mine.hand.indexOf(30);
+  if(p&&p.kind==='card'&&ai>=0)h+=`<p>Asso di denari: <button class="b" onclick="act('play','${ai}:1')">Gioca alto</button><button class="b" onclick="act('play','${ai}:0')">Gioca basso</button></p>`;
   h+='<div id="hand">'+mine.hand.map((c,n)=>{
     if(!p||p.kind!=='card')return card(c);
-    if(c===30)return `<figure>${card(c)}<button class="b" onclick="act('play','${n}:1')">Alto</button><button class="b" onclick="act('play','${n}:0')">Basso</button></figure>`;
+    if(c===30)return card(c);
     return `<button onclick="act('play','${n}:1')">${card(c)}</button>`}).join('')+'</div>';
   app.innerHTML=h}
 async function poll(){clearTimeout(timer);if(!me)return;try{draw(await post({...me,a:'state'}))}catch{}timer=setTimeout(poll,1000)}
